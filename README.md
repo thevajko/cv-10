@@ -1,30 +1,55 @@
-# VAII cvičenie 09
+# VAII cvičenie 10
 
 Momentálne je otvorená vetva __MASTER__, ktorá obsahuje _štartér_. Riešenie obsahuje vetva __SOLUTION__.
 
 ## Zadanie
 
-Východiskom zadania je aplikácia z cvičenia 08. Doplňte prihlasovanie používateľov a  autorizáciu pre pridávanie a úpravu príspevkov. 
-Používateľ, ktorý nie je prihlásený, môže len prezerať príspevky. Prihlásený používateľ môže pridávať a editovať svoje príspevky.
+Východiskom zadania je aplikácia z cvičenia 09. Lajkovanie príspevkov momentálne funguje cez obyčajný formulár –
+po kliknutí na tlačidlo sa odošle POST požiadavka a server presmeruje používateľa späť na zoznam príspevkov,
+takže sa znovu načíta celá stránka. Upravte lajkovanie tak, aby sa požiadavka odoslala na pozadí pomocou
+JavaScriptu (`fetch()`) a na stránke sa aktualizovalo iba tlačidlo s počtom lajkov.
 
-1. Prihlasovanie
-    - Vytvorte potomka triedy `SessionAuthenticator` a upravte proces prihlasovania tak, aby bol používateľ prihlásený ak sa jeho login a heslo rovnajú.
-    - Opravte nastavenia aplikácie tak, aby sa používal nový spôsob prihlásenia.
-    - Položku pre pridanie príspevkov zobrazte iba prihláseným.
-    - Všetky akcie (okrem index) v kontroléri príspevkov budú iba pre prihlásených
+Lajkovanie musí fungovať aj naďalej bez JavaScriptu (formulár sa odošle klasicky a server presmeruje).
 
-2. Zobrazte autora postu
-    - Upravte model pre príspevky tak, aby si pamätal login jeho autora
-    - Autora zobrazte v príspevkoch na home page
-    - Autora doplníme pri pridávaní nového príspevku
+1. Úprava modelu
+    - Upravte metódu `Like::toggleForPost()` tak, aby vracala nový stav lajku – `true`, ak používateľ príspevok
+      po zmene lajkuje, a `false`, ak bol lajk odobratý.
 
-3. Oprava lajkovania
-    - Upravte logiku lajkovania tak, aby lajkovať mohol len prihlásený používateľ
-    - Upravte logiku lajkovania tak, aby používateľ mohol lajknúť príspevok len raz
+2. Úprava kontroléra
+    - Akcia `like` v `PostController` bude naďalej prijímať iba POST požiadavky.
+    - Ak klient požaduje odpoveď vo formáte JSON (hlavička `Accept: application/json`, metóda
+      `$request->wantsJson()`), akcia vráti JSON odpoveď (metóda `$this->json()`) v tvare:
+      ```json
+      { "liked": true, "likeCount": 3 }
+      ```
+    - V ostatných prípadoch akcia presmeruje na zoznam príspevkov ako doteraz.
 
-4. Pridanie autorizácie
-    - Každý používateľ môže meniť a mazať len svoje príspevky
-    - Obmedzte príslušné akcie k príspevkom na úvodnej stránke
+3. Úprava pohľadu
+    - Formulár na lajkovanie v `App/Views/Post/index.view.php` označte triedou (napr. `like-form`), aby ho bolo
+      možné nájsť v JavaScripte.
+    - Počet lajkov v tlačidle obaľte elementom `<span class="like-count">`, aby sa dal počet jednoducho zmeniť.
+
+4. JavaScript (`public/js/script.js`)
+    - Po načítaní stránky (`DOMContentLoaded`) nájdite všetky formuláre na lajkovanie a zaregistrujte na nich
+      obsluhu udalosti `submit`.
+    - V obsluhe zabráňte štandardnému odoslaniu formulára (`event.preventDefault()`).
+    - Odošlite formulár pomocou `fetch()` metódou POST, s hlavičkou `Accept: application/json` a telom
+      `new FormData(form)`. Použite `async` / `await`.
+    - Počas spracovania požiadavky tlačidlo zablokujte (`disabled`), aby používateľ nemohol odoslať viac
+      požiadaviek naraz.
+    - Po prijatí odpovede aktualizujte tlačidlo podľa hodnoty `liked`:
+        - triedy `btn-primary` (lajknuté) / `btn-outline-primary` (nelajknuté),
+        - atribúty `title` a `aria-pressed`,
+        - počet lajkov podľa hodnoty `likeCount`.
+    - Ošetrite chyby – neúspešný HTTP status (`response.ok`) aj chybu siete alebo neplatný JSON. V takom prípade
+      zobrazte používateľovi hlásenie.
+
+### Overenie
+
+- Kliknutie na tlačidlo lajku nesmie znovu načítať stránku (v nástrojoch prehliadača na karte _Network_ uvidíte
+  požiadavku typu `fetch` s JSON odpoveďou).
+- Po obnovení stránky musí byť zobrazený rovnaký stav ako po kliknutí.
+- Po vypnutí JavaScriptu v prehliadači musí lajkovanie fungovať pôvodným spôsobom.
 
 ## Použitý framework
 
