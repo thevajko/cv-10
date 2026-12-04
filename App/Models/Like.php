@@ -29,17 +29,26 @@ class Like extends Model
      */
     protected ?string $liker = null;
 
-    public static function toggleForPost(int $postId, string $username): void
+    /**
+     * Adds the user's like of the post, or removes it if the user has already liked the post.
+     *
+     * @param int $postId ID of the post.
+     * @param string $username Name of the user.
+     * @return bool True if the post is liked by the user after the toggle, false if the like was removed.
+     * @throws \Exception
+     */
+    public static function toggleForPost(int $postId, string $username): bool
     {
         $likes = self::getAll('`post_id` = ? AND `liker` = ?', [$postId, $username], limit: 1);
         if (count($likes) > 0) {
             $likes[0]->delete();
-        } else {
-            $like = new self();
-            $like->setPostId($postId);
-            $like->setLiker($username);
-            $like->save();
+            return false;
         }
+        $like = new self();
+        $like->setPostId($postId);
+        $like->setLiker($username);
+        $like->save();
+        return true;
     }
 
     /**

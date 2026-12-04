@@ -31,12 +31,12 @@ use App\Configuration;
                     <div class="card-footer d-flex gap-2 justify-content-end">
                         <?php if ($user->isLoggedIn()) { ?>
                             <?php $liked = $post->isLikedBy($user->getName()); ?>
-                            <form method="post" action="<?= $link->url('post.like') ?>" class="me-auto">
+                            <form method="post" action="<?= $link->url('post.like') ?>" class="like-form me-auto">
                                 <input type="hidden" name="id" value="<?= $post->getId() ?>">
                                 <button type="submit" class="btn <?= $liked ? 'btn-primary' : 'btn-outline-primary' ?>"
                                         title="<?= $liked ? 'Odobrať lajk' : 'Páči sa mi to' ?>"
                                         aria-pressed="<?= $liked ? 'true' : 'false' ?>">
-                                    <i class="bi bi-hand-thumbs-up"></i> <?= $post->getLikeCount() ?>
+                                    <i class="bi bi-hand-thumbs-up"></i> <span class="like-count"><?= $post->getLikeCount() ?></span>
                                 </button>
                             </form>
                         <?php } else { ?>

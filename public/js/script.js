@@ -130,3 +130,53 @@ document.addEventListener('DOMContentLoaded', () => {
         slideshow.open();
     });
 });
+
+/**
+ * Sends the like form by fetch() and updates the like button without reloading the page.
+ */
+class LikeForm {
+    constructor(form) {
+        this.form = form;
+        this.button = form.querySelector('button');
+        this.count = form.querySelector('.like-count');
+        this.form.addEventListener('submit', (event) => this.submit(event));
+    }
+
+    async submit(event) {
+        event.preventDefault();
+        if (this.button.disabled) {
+            return;
+        }
+
+        this.button.disabled = true;
+        try {
+            const response = await fetch(this.form.action, {
+                method: 'POST',
+                headers: {'Accept': 'application/json'},
+                body: new FormData(this.form),
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const data = await response.json();
+            this.update(data.liked, data.likeCount);
+        } catch (error) {
+            console.error(error);
+            alert('Lajk sa nepodarilo uložiť. Skúste obnoviť stránku.');
+        } finally {
+            this.button.disabled = false;
+        }
+    }
+
+    update(liked, likeCount) {
+        this.button.classList.toggle('btn-primary', liked);
+        this.button.classList.toggle('btn-outline-primary', !liked);
+        this.button.title = liked ? 'Odobrať lajk' : 'Páči sa mi to';
+        this.button.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        this.count.textContent = likeCount;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.like-form').forEach((form) => new LikeForm(form));
+});

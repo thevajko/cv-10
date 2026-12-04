@@ -120,10 +120,15 @@ class PostController extends BaseController
     }
 
     /**
-     * Adds or removes a user's like of a post and redirects to the list of posts.
+     * Adds or removes a user's like of a post.
      *
-     * @return Response The redirect response to the list of posts.
+     * A request sent by fetch() with the header `Accept: application/json` gets a JSON response with the new state
+     * of the like, so the page can be updated without reloading. A request sent by the plain form (JavaScript
+     * disabled) is redirected to the list of posts.
+     *
+     * @return Response JSON `{"liked": bool, "likeCount": int}` or the redirect response to the list of posts.
      * @throws HttpException If the post does not exist or the request is not POST.
+     * @throws \Exception
      */
     public function like(Request $request): Response
     {
@@ -132,8 +137,14 @@ class PostController extends BaseController
         }
         $post = $this->findPost($request);
 
-        Like::toggleForPost($post->getId(), $this->user->getName());
+        $liked = Like::toggleForPost($post->getId(), $this->user->getName());
 
+        if ($request->wantsJson()) {
+            return $this->json([
+                'liked' => $liked,
+                'likeCount' => $post->getLikeCount(),
+            ]);
+        }
         return $this->redirect($this->url('post.index'));
     }
 
