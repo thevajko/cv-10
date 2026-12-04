@@ -2,6 +2,18 @@
 
 Momentálne je otvorená vetva __MASTER__, ktorá obsahuje _štartér_. Riešenie obsahuje vetva __SOLUTION__.
 
+## Spustenie
+
+Ak máte projekt na linuxovom súborovom systéme (Linux alebo WSL2 s projektom v domovskom adresári, napr. `~/…`),
+web server v Docker kontajneri (používateľ `www-data`) nemôže zapisovať do adresára na nahrané súbory a pridanie
+príspevku s obrázkom zlyhá. Po naklonovaní repozitára preto nastavte adresáru práva na zápis:
+
+```bash
+chmod 777 public/uploads
+```
+
+Na Windows (projekt na disku `C:` a pod.) a na macOS to potrebné nie je, Docker Desktop tam práva emuluje.
+
 ## Zadanie
 
 Východiskom zadania je aplikácia z cvičenia 09. Lajkovanie príspevkov momentálne funguje cez obyčajný formulár –
